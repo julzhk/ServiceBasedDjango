@@ -1,0 +1,52 @@
+name: servicebaseddjangook
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: servicebaseddjango
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    build: .
+    environment:
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_a_settings
+      POSTGRES_HOST: postgres
+    command: uv run python manage.py migrate --noinput
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  service_a:
+    build: .
+    environment:
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_a_settings
+      POSTGRES_HOST: postgres
+    ports:
+      - "8001:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  service_b:
+    build: .
+    environment:
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_b_settings
+      POSTGRES_HOST: postgres
+    ports:
+      - "8002:8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:

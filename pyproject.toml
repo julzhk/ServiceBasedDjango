@@ -1,0 +1,10 @@
+[project]
+name = "servicebaseddjango"
+version = "0.1.0"
+description = "Service-based Django architecture spike"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=6.0.2",
+    "psycopg[binary]>=3.2",
+    "gunicorn>=23.0",
+]

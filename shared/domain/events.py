@@ -8,6 +8,7 @@ e.g. "item was purchased" vs "stock_quantity column changed".
 Events are published to Redis Streams with key: domain.{event_type}
 """
 
+import functools
 import json
 import logging
 import uuid
@@ -35,6 +36,12 @@ class DomainEvent:
     actor: str = ''
 
 
+@dataclass(frozen=True)
+class CommandResult:
+    event_type: str
+    data: dict[str, Any]
+
+
 class _DecimalEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, Decimal):
@@ -49,11 +56,7 @@ def _get_redis_client():
     )
 
 
-def publish_domain_event(event: DomainEvent) -> str | None:
-    """
-    Publish a domain event to a Redis Stream.
-    Returns the stream entry ID on success, None on failure.
-    """
+def _publish_domain_event(event: DomainEvent) -> str | None:
     stream_key = f'domain.{event.event_type}'
     payload = json.dumps(asdict(event), cls=_DecimalEncoder)
     try:
@@ -62,3 +65,28 @@ def publish_domain_event(event: DomainEvent) -> str | None:
     except redis.ConnectionError:
         logger.warning('Failed to publish domain event %s: Redis unavailable', event.event_type)
         return None
+
+
+def domain_command(method):
+    """
+    Decorator for domain command methods on Django models.
+
+    The decorated method should return a dict — this becomes the event data.
+    event_type is derived from {model_name}.{method_name},
+    aggregate_type from the model class name.
+    """
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        data = method(self, *args, **kwargs)
+        aggregate_type = self.__class__.__name__.lower()
+        event_type = f'{aggregate_type}.{method.__name__}'
+        event = DomainEvent(
+            event_type=event_type,
+            aggregate_type=aggregate_type,
+            aggregate_id=self.pk,
+            data=data,
+            actor=getattr(settings, 'SERVICE_NAME', 'unknown'),
+        )
+        _publish_domain_event(event)
+        return CommandResult(event_type=event_type, data=data)
+    return wrapper

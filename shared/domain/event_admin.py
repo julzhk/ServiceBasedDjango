@@ -9,13 +9,13 @@ import redis
 from django.conf import settings
 
 DOMAIN_STREAMS = [
-    'domain.category.renamed',
-    'domain.category.archived',
-    'domain.category.item_added',
-    'domain.item.renamed',
-    'domain.item.repriced',
-    'domain.item.purchased',
-    'domain.item.recategorized',
+    'domain.category.rename',
+    'domain.category.archive',
+    'domain.category.add_item',
+    'domain.item.rename',
+    'domain.item.reprice',
+    'domain.item.purchase',
+    'domain.item.recategorize',
 ]
 
 

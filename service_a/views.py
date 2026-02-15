@@ -59,8 +59,8 @@ def add_item(request, category_id):
     except InvalidOperation:
         return JsonResponse({'status': 'error', 'message': 'Invalid price'}, status=400)
     try:
-        item = category.add_item(name=name, description=description, price=price)
-        return JsonResponse({'status': 'ok', 'item_id': item.pk, 'item_name': item.name})
+        result = category.add_item(name=name, description=description, price=price)
+        return JsonResponse({'status': 'ok', 'item_id': result.data['item_id'], 'item_name': result.data['item_name']})
     except ValueError as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 

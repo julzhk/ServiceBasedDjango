@@ -8,3 +8,5 @@ INSTALLED_APPS = SHARED_APPS + [
 
 ROOT_URLCONF = 'ServiceBasedDjango.urls_service_a'
 WSGI_APPLICATION = 'ServiceBasedDjango.wsgi.application'
+
+THEME_COLOR = 'blue'

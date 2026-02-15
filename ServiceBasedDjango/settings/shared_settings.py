@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -44,6 +45,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'shared.context_processors.service_context',
             ],
         },
     },
@@ -59,7 +61,10 @@ DATABASES = {
         'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }
 }
-
+logging.info('DATABASES' * 8 )
+logging.info(DATABASES)
+print('DATABASES' * 8 )
+print(DATABASES)
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},

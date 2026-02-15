@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ service_name }}{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --theme-50: {{ theme_colors.50 }};
+            --theme-100: {{ theme_colors.100 }};
+            --theme-600: {{ theme_colors.600 }};
+            --theme-700: {{ theme_colors.700 }};
+            --theme-800: {{ theme_colors.800 }};
+        }
+        .bg-theme-50 { background-color: var(--theme-50); }
+        .bg-theme-600 { background-color: var(--theme-600); }
+        .bg-theme-700 { background-color: var(--theme-700); }
+        .text-theme-600 { color: var(--theme-600); }
+        .text-theme-700 { color: var(--theme-700); }
+        .text-theme-800 { color: var(--theme-800); }
+        .border-theme-300 { border-color: var(--theme-600); }
+        .hover\:bg-theme-50:hover { background-color: var(--theme-50); }
+        .hover\:bg-theme-700:hover { background-color: var(--theme-700); }
+        .hover\:border-theme-300:hover { border-color: var(--theme-600); }
+        .focus\:ring-theme-500:focus { --tw-ring-color: var(--theme-600); }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-theme-600 shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <h1 class="text-white text-xl font-bold">{{ service_name }}</h1>
+            <div class="flex gap-4">
+                {% block nav_links %}{% endblock %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <h2 class="text-2xl font-bold text-theme-800 mb-6">{% block page_title %}{% endblock %}</h2>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-gray-400 text-sm">
+        {{ service_name }} &middot; Service-Based Django Spike
+    </footer>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{% extends "shared/base.html" %}
+
+{% block title %}{{ category.name }} - {{ service_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'service_a:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+{% endblock %}
+
+{% block page_title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'service_a:category-list' %}" class="text-theme-600 text-sm mb-4 inline-block hover:underline">&larr; All categories</a>
+
+{% if items %}
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-theme-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-theme-700 uppercase tracking-wider">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-theme-700 uppercase tracking-wider">Description</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-theme-700 uppercase tracking-wider">Price</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+            {% for item in items %}
+            <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ item.name }}</td>
+                <td class="px-6 py-4 text-sm text-gray-500">{{ item.description|default:"-" }}</td>
+                <td class="px-6 py-4 text-sm text-gray-900 text-right">&pound;{{ item.price }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-gray-500">No items in this category.</p>
+{% endif %}
+{% endblock %}

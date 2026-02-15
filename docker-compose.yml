@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "5434:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -31,8 +31,14 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_a_settings
       POSTGRES_HOST: postgres
+      POSTGRES_DB: servicebaseddjango
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "8001:8000"
+    volumes:
+      - .:/app
+    command: uv run python manage.py runserver 0.0.0.0:8000
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -42,8 +48,14 @@ services:
     environment:
       DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_b_settings
       POSTGRES_HOST: postgres
+      POSTGRES_DB: servicebaseddjango
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
     ports:
       - "8002:8000"
+    volumes:
+      - .:/app
+    command: uv run python manage.py runserver 0.0.0.0:8000
     depends_on:
       migrate:
         condition: service_completed_successfully

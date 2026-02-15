@@ -1,0 +1,22 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+{{ block.super }}
+
+<div class="module" style="margin-top: 20px;">
+    <table>
+        <caption>
+            <a href="{% url 'admin:cdc-events' %}" class="section">CDC Events</a>
+        </caption>
+        <tr>
+            <th scope="row">
+                <a href="{% url 'admin:cdc-events' %}">Debezium CDC Events</a>
+            </th>
+            <td>
+                <a href="{% url 'admin:cdc-events' %}">View change events from Redis Streams</a>
+            </td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

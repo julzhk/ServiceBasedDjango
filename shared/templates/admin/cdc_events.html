@@ -1,0 +1,92 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}CDC Events{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; CDC Events
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if connection_error %}
+<div class="errornote">
+    Could not connect to Redis. Check that Redis is running and REDIS_URL is configured.
+</div>
+{% endif %}
+
+<div style="margin-bottom: 20px;">
+    <form method="get" style="display: inline-flex; gap: 10px; align-items: center;">
+        <label for="stream-filter"><strong>Stream:</strong></label>
+        <select name="stream" id="stream-filter">
+            <option value="">All streams</option>
+            {% for s in streams %}
+            <option value="{{ s }}" {% if s == stream_filter %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="op-filter"><strong>Operation:</strong></label>
+        <select name="op" id="op-filter">
+            <option value="">All</option>
+            {% for code, label in operations.items %}
+            <option value="{{ code }}" {% if code == op_filter %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="submit" value="Filter" class="default">
+    </form>
+</div>
+
+{% if events %}
+<table>
+<thead>
+<tr>
+    <th>Timestamp (UTC)</th>
+    <th>Operation</th>
+    <th>Table</th>
+    <th>TX ID</th>
+    <th>Before</th>
+    <th>After</th>
+    <th>Stream Entry</th>
+</tr>
+</thead>
+<tbody>
+{% for event in events %}
+<tr>
+    <td style="white-space: nowrap;">{% if event.timestamp %}{{ event.timestamp|date:"Y-m-d H:i:s" }}{% else %}-{% endif %}</td>
+    <td>
+        <span style="padding: 2px 8px; border-radius: 3px; font-size: 0.85em; font-weight: bold;
+            {% if event.op_code == 'c' %}background: #d4edda; color: #155724;
+            {% elif event.op_code == 'u' %}background: #fff3cd; color: #856404;
+            {% elif event.op_code == 'd' %}background: #f8d7da; color: #721c24;
+            {% elif event.op_code == 'r' %}background: #d1ecf1; color: #0c5460;
+            {% else %}background: #e2e3e5; color: #383d41;{% endif %}">
+            {{ event.operation }}
+        </span>
+    </td>
+    <td><code>{{ event.table }}</code></td>
+    <td>{{ event.tx_id|default:"-" }}</td>
+    <td>
+        {% if event.before %}
+        <details><summary>data</summary><pre style="font-size: 0.8em; max-width: 300px; overflow-x: auto;">{{ event.before }}</pre></details>
+        {% else %}<em>null</em>{% endif %}
+    </td>
+    <td>
+        {% if event.after %}
+        <details><summary>data</summary><pre style="font-size: 0.8em; max-width: 300px; overflow-x: auto;">{{ event.after }}</pre></details>
+        {% else %}<em>null</em>{% endif %}
+    </td>
+    <td><code style="font-size: 0.8em;">{{ event.entry_id }}</code></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="paginator">{{ events|length }} event{{ events|length|pluralize }}.</p>
+{% elif not connection_error %}
+<p>No CDC events found. Make changes to Category or Item records to generate events.</p>
+{% endif %}
+
+{% endblock %}

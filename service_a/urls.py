@@ -16,4 +16,5 @@ urlpatterns = [
     path('items/<int:item_id>/rename/', views.rename_item, name='rename-item'),
     path('items/<int:item_id>/reprice/', views.reprice_item, name='reprice-item'),
     path('items/<int:item_id>/purchase/', views.purchase_item, name='purchase-item'),
+    path('', views.category_list, name='category-index'),
 ]

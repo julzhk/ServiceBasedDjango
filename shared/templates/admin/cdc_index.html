@@ -7,14 +7,22 @@
 <div class="module" style="margin-top: 20px;">
     <table>
         <caption>
-            <a href="{% url 'admin:cdc-events' %}" class="section">CDC Events</a>
+            <a href="{% url 'admin:cdc-events' %}" class="section">Event Streams</a>
         </caption>
         <tr>
             <th scope="row">
-                <a href="{% url 'admin:cdc-events' %}">Debezium CDC Events</a>
+                <a href="{% url 'admin:cdc-events' %}">CDC Events (Debezium)</a>
             </th>
             <td>
-                <a href="{% url 'admin:cdc-events' %}">View change events from Redis Streams</a>
+                <a href="{% url 'admin:cdc-events' %}">Raw database change events from Redis Streams</a>
+            </td>
+        </tr>
+        <tr>
+            <th scope="row">
+                <a href="{% url 'admin:domain-events' %}">Domain Events</a>
+            </th>
+            <td>
+                <a href="{% url 'admin:domain-events' %}">Semantic business events from domain commands</a>
             </td>
         </tr>
     </table>

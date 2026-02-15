@@ -1,0 +1,87 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block title %}Domain Events{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; Domain Events
+</div>
+{% endblock %}
+
+{% block content %}
+
+{% if connection_error %}
+<div class="errornote">
+    Could not connect to Redis. Check that Redis is running and REDIS_URL is configured.
+</div>
+{% endif %}
+
+<div style="margin-bottom: 20px;">
+    <form method="get" style="display: inline-flex; gap: 10px; align-items: center;">
+        <label><strong>Event Type:</strong></label>
+        <select name="event_type">
+            <option value="">All</option>
+            {% for et in event_types %}
+            <option value="{{ et }}" {% if et == event_type_filter %}selected{% endif %}>{{ et }}</option>
+            {% endfor %}
+        </select>
+
+        <label><strong>Aggregate:</strong></label>
+        <select name="aggregate">
+            <option value="">All</option>
+            <option value="category" {% if aggregate_filter == "category" %}selected{% endif %}>category</option>
+            <option value="item" {% if aggregate_filter == "item" %}selected{% endif %}>item</option>
+        </select>
+
+        <input type="submit" value="Filter" class="default">
+    </form>
+</div>
+
+{% if events %}
+<table>
+<thead>
+<tr>
+    <th>Timestamp (UTC)</th>
+    <th>Event Type</th>
+    <th>Aggregate</th>
+    <th>ID</th>
+    <th>Actor</th>
+    <th>Data</th>
+    <th>Event ID</th>
+</tr>
+</thead>
+<tbody>
+{% for event in events %}
+<tr>
+    <td style="white-space: nowrap;">{% if event.timestamp %}{{ event.timestamp|date:"Y-m-d H:i:s" }}{% else %}-{% endif %}</td>
+    <td>
+        <span style="padding: 2px 8px; border-radius: 3px; font-size: 0.85em; font-weight: bold;
+            {% if 'purchased' in event.event_type %}background: #d4edda; color: #155724;
+            {% elif 'renamed' in event.event_type %}background: #fff3cd; color: #856404;
+            {% elif 'archived' in event.event_type %}background: #f8d7da; color: #721c24;
+            {% elif 'repriced' in event.event_type %}background: #cce5ff; color: #004085;
+            {% elif 'item_added' in event.event_type %}background: #d1ecf1; color: #0c5460;
+            {% elif 'recategorized' in event.event_type %}background: #e2e3e5; color: #383d41;
+            {% else %}background: #e2e3e5; color: #383d41;{% endif %}">
+            {{ event.event_type }}
+        </span>
+    </td>
+    <td>{{ event.aggregate_type }}</td>
+    <td>{{ event.aggregate_id }}</td>
+    <td>{{ event.actor }}</td>
+    <td>
+        <details><summary>data</summary><pre style="font-size: 0.8em; max-width: 400px; overflow-x: auto;">{{ event.data }}</pre></details>
+    </td>
+    <td><code style="font-size: 0.75em;">{{ event.event_id|truncatechars:12 }}</code></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+<p class="paginator">{{ events|length }} event{{ events|length|pluralize }}.</p>
+{% elif not connection_error %}
+<p>No domain events found. Execute domain commands to generate events.</p>
+{% endif %}
+
+{% endblock %}

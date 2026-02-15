@@ -117,6 +117,34 @@ def cdc_events_view(request):
     return TemplateResponse(request, 'admin/cdc_events.html', context)
 
 
+@staff_member_required
+def domain_events_view(request):
+    from shared.domain.event_admin import DOMAIN_STREAMS, read_domain_events
+
+    event_type_filter = request.GET.get('event_type', '')
+    aggregate_filter = request.GET.get('aggregate', '')
+
+    events, connection_error = read_domain_events()
+
+    if event_type_filter:
+        events = [e for e in events if e['event_type'] == event_type_filter]
+    if aggregate_filter:
+        events = [e for e in events if e['aggregate_type'] == aggregate_filter]
+
+    event_types = [s.replace('domain.', '') for s in DOMAIN_STREAMS]
+
+    context = {
+        **admin.site.each_context(request),
+        'title': 'Domain Events',
+        'events': events,
+        'connection_error': connection_error,
+        'event_type_filter': event_type_filter,
+        'aggregate_filter': aggregate_filter,
+        'event_types': event_types,
+    }
+    return TemplateResponse(request, 'admin/domain_events.html', context)
+
+
 def register_cdc_admin_urls():
     if getattr(admin.site.__class__, '_cdc_urls_patched', False):
         return
@@ -126,6 +154,7 @@ def register_cdc_admin_urls():
     def patched_get_urls(self):
         custom_urls = [
             path('cdc-events/', cdc_events_view, name='cdc-events'),
+            path('domain-events/', domain_events_view, name='domain-events'),
         ]
         return custom_urls + original_get_urls(self)
 

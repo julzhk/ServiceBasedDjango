@@ -1,0 +1,25 @@
+<tr id="item-row-{{ item.id }}" class="hover:bg-gray-50">
+    <td class="px-6 py-4 text-sm font-medium text-gray-900">{{ item.name }}</td>
+    <td class="px-6 py-4 text-sm text-gray-500">{{ item.description|default:"-" }}</td>
+    <td class="px-6 py-4 text-sm text-gray-900 text-right">&pound;{{ item.price }}</td>
+    <td class="px-6 py-4 text-sm text-gray-900 text-right">{{ item.stock_quantity }}</td>
+    <td class="px-6 py-4 text-sm text-center">
+        <div class="flex flex-wrap gap-1 justify-center">
+            <button hx-post="{% url 'service_a:rename-item' item.id %}"
+                    hx-prompt="New name:"
+                    hx-target="#item-row-{{ item.id }}"
+                    hx-swap="outerHTML"
+                    class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200">Rename</button>
+            <button hx-post="{% url 'service_a:reprice-item' item.id %}"
+                    hx-prompt="New price:"
+                    hx-target="#item-row-{{ item.id }}"
+                    hx-swap="outerHTML"
+                    class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200">Reprice</button>
+            <button hx-post="{% url 'service_a:purchase-item' item.id %}"
+                    hx-prompt="Quantity:"
+                    hx-target="#item-row-{{ item.id }}"
+                    hx-swap="outerHTML"
+                    class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded hover:bg-green-200">Buy</button>
+        </div>
+    </td>
+</tr>

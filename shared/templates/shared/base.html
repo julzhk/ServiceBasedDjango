@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="htmx-config" content='{"globalViewTransitions":true}'>
     <title>{% block title %}{{ service_name }}{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@3.4.17/dist/tailwind.min.css" rel="stylesheet">
     <style>
@@ -24,9 +25,14 @@
         .hover\:bg-theme-700:hover { background-color: var(--theme-700); }
         .hover\:border-theme-300:hover { border-color: var(--theme-600); }
         .focus\:ring-theme-500:focus { --tw-ring-color: var(--theme-600); }
+
+        @keyframes slide-in { from { transform: translateX(30px); opacity: 0; } }
+        @keyframes slide-out { to { transform: translateX(-30px); opacity: 0; } }
+        ::view-transition-old(root) { animation: slide-out 0.15s ease-in; }
+        ::view-transition-new(root) { animation: slide-in 0.15s ease-out; }
     </style>
 </head>
-<body class="bg-gray-50 min-h-screen">
+<body class="bg-gray-50 min-h-screen" hx-boost="true" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
     <nav class="bg-theme-600 shadow-lg">
         <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
             <h1 class="text-white text-xl font-bold">{{ service_name }}</h1>
@@ -44,5 +50,8 @@
     <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-gray-400 text-sm">
         {{ service_name }} &middot; Service-Based Django Spike
     </footer>
+
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <div id="toast" class="hidden"></div>
 </body>
 </html>

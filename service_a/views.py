@@ -1,8 +1,10 @@
 from decimal import Decimal, InvalidOperation
 
-from django.http import Http404, JsonResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import render
+from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
+from django.http import JsonResponse
 
 from shared import services
 from shared.models import Category, Item
@@ -29,30 +31,58 @@ def items_by_category(request, category_id):
     })
 
 
+# ── Helpers ────────────────────────────────────────────────
+
+
+def _toast(request, message, success=True):
+    return render_to_string(
+        'service_a/partials/toast.html',
+        {'message': message, 'success': success},
+        request=request,
+    )
+
+
+def _error_response(request, message):
+    html = _toast(request, message, success=False)
+    response = HttpResponse(html)
+    response['HX-Reswap'] = 'none'
+    return response
+
+
 # ── Domain Command Endpoints ────────────────────────────────
 
 
 @require_POST
 def rename_category(request, category_id):
-    new_name = request.POST.get('new_name', '').strip()
+    new_name = (request.headers.get('HX-Prompt') or '').strip()
     try:
-        result = services.rename_category(category_id, new_name)
-        return JsonResponse({'status': 'ok', 'event_type': result.event_type, 'data': result.data})
+        services.rename_category(category_id, new_name)
     except Category.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    category = Category.objects.get(pk=category_id)
+    html = render_to_string(
+        'service_a/partials/category_card.html',
+        {'category': category},
+        request=request,
+    )
+    html += _toast(request, f'Renamed to "{category.name}"')
+    return HttpResponse(html)
 
 
 @require_POST
 def archive_category(request, category_id):
     try:
         result = services.archive_category(category_id)
-        return JsonResponse({'status': 'ok', 'event_type': result.event_type, 'data': result.data})
     except Category.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    html = _toast(request, f'Archived "{result.data["name"]}"')
+    return HttpResponse(html)
 
 
 @require_POST
@@ -62,54 +92,85 @@ def add_item(request, category_id):
     try:
         price = Decimal(request.POST.get('price', '0'))
     except InvalidOperation:
-        return JsonResponse({'status': 'error', 'message': 'Invalid price'}, status=400)
+        return _error_response(request, 'Invalid price')
     try:
         result = services.add_item(category_id, name=name, description=description, price=price)
-        return JsonResponse({'status': 'ok', 'item_id': result.data['item_id'], 'item_name': result.data['item_name']})
     except Category.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    item = Item.objects.get(pk=result.data['item_id'])
+    html = render_to_string(
+        'service_a/partials/item_row.html',
+        {'item': item},
+        request=request,
+    )
+    html += _toast(request, f'Added "{item.name}"')
+    return HttpResponse(html)
 
 
 @require_POST
 def rename_item(request, item_id):
-    new_name = request.POST.get('new_name', '').strip()
+    new_name = (request.headers.get('HX-Prompt') or '').strip()
     try:
-        result = services.rename_item(item_id, new_name)
-        return JsonResponse({'status': 'ok', 'event_type': result.event_type, 'data': result.data})
+        services.rename_item(item_id, new_name)
     except Item.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    item = Item.objects.get(pk=item_id)
+    html = render_to_string(
+        'service_a/partials/item_row.html',
+        {'item': item},
+        request=request,
+    )
+    html += _toast(request, f'Renamed to "{item.name}"')
+    return HttpResponse(html)
 
 
 @require_POST
 def reprice_item(request, item_id):
     try:
-        new_price = Decimal(request.POST.get('new_price', ''))
+        new_price = Decimal(request.headers.get('HX-Prompt') or '')
     except (InvalidOperation, TypeError):
-        return JsonResponse({'status': 'error', 'message': 'Invalid price'}, status=400)
+        return _error_response(request, 'Invalid price')
     try:
-        result = services.reprice_item(item_id, new_price)
-        return JsonResponse({'status': 'ok', 'event_type': result.event_type, 'data': result.data})
+        services.reprice_item(item_id, new_price)
     except Item.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    item = Item.objects.get(pk=item_id)
+    html = render_to_string(
+        'service_a/partials/item_row.html',
+        {'item': item},
+        request=request,
+    )
+    html += _toast(request, f'Repriced to \u00a3{item.price}')
+    return HttpResponse(html)
 
 
 @require_POST
 def purchase_item(request, item_id):
     try:
-        quantity = int(request.POST.get('quantity', 1))
+        quantity = int(request.headers.get('HX-Prompt') or '1')
     except (ValueError, TypeError):
-        return JsonResponse({'status': 'error', 'message': 'Invalid quantity'}, status=400)
-    buyer_ref = request.POST.get('buyer_ref', '')
+        return _error_response(request, 'Invalid quantity')
     try:
-        result = services.purchase_item(item_id, quantity=quantity, buyer_ref=buyer_ref)
-        return JsonResponse({'status': 'ok', 'event_type': result.event_type, 'data': result.data})
+        result = services.purchase_item(item_id, quantity=quantity, buyer_ref='web-ui')
     except Item.DoesNotExist:
         raise Http404
     except ValueError as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+        return _error_response(request, str(e))
+
+    item = Item.objects.get(pk=item_id)
+    html = render_to_string(
+        'service_a/partials/item_row.html',
+        {'item': item},
+        request=request,
+    )
+    html += _toast(request, f'Purchased {quantity} \u00d7 "{item.name}" (\u00a3{result.data["total_price"]})')
+    return HttpResponse(html)

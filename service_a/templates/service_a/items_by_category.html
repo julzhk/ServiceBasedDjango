@@ -11,11 +11,6 @@
 {% block content %}
 <a href="{% url 'service_a:category-list' %}" class="text-theme-600 text-sm mb-4 inline-block hover:underline">&larr; All categories</a>
 
-<!-- Toast notification -->
-<div id="toast" class="hidden fixed top-4 right-4 rounded-lg p-4 shadow-lg z-50 max-w-sm">
-    <p class="text-sm font-medium" id="toast-msg"></p>
-</div>
-
 {% if items %}
 <div class="bg-white rounded-lg shadow overflow-hidden">
     <table class="min-w-full divide-y divide-gray-200">
@@ -28,30 +23,9 @@
                 <th class="px-6 py-3 text-center text-xs font-medium text-theme-700 uppercase">Commands</th>
             </tr>
         </thead>
-        <tbody class="divide-y divide-gray-100">
+        <tbody id="item-table-body" class="divide-y divide-gray-100">
             {% for item in items %}
-            <tr class="hover:bg-gray-50">
-                <td class="px-6 py-4 text-sm font-medium text-gray-900">
-                    <span id="name-{{ item.id }}">{{ item.name }}</span>
-                </td>
-                <td class="px-6 py-4 text-sm text-gray-500">{{ item.description|default:"-" }}</td>
-                <td class="px-6 py-4 text-sm text-gray-900 text-right">
-                    &pound;<span id="price-{{ item.id }}">{{ item.price }}</span>
-                </td>
-                <td class="px-6 py-4 text-sm text-gray-900 text-right">
-                    <span id="stock-{{ item.id }}">{{ item.stock_quantity }}</span>
-                </td>
-                <td class="px-6 py-4 text-sm text-center">
-                    <div class="flex flex-wrap gap-1 justify-center">
-                        <button onclick="doRename({{ item.id }})"
-                                class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200">Rename</button>
-                        <button onclick="doReprice({{ item.id }})"
-                                class="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded hover:bg-blue-200">Reprice</button>
-                        <button onclick="doPurchase({{ item.id }})"
-                                class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded hover:bg-green-200">Buy</button>
-                    </div>
-                </td>
-            </tr>
+            {% include "service_a/partials/item_row.html" %}
             {% endfor %}
         </tbody>
     </table>
@@ -63,7 +37,11 @@
 <!-- Add Item form -->
 <div class="mt-8 bg-white rounded-lg shadow p-6">
     <h3 class="text-lg font-semibold text-gray-900 mb-4">Add Item to {{ category.name }}</h3>
-    <form id="add-form" class="flex flex-wrap gap-3 items-end">
+    <form hx-post="{% url 'service_a:add-item' category.id %}"
+          hx-target="#item-table-body"
+          hx-swap="beforeend"
+          hx-on::after-request="if(event.detail.successful) this.reset()"
+          class="flex flex-wrap gap-3 items-end">
         {% csrf_token %}
         <div>
             <label class="block text-xs text-gray-500 mb-1">Name</label>
@@ -86,69 +64,4 @@
         </button>
     </form>
 </div>
-
-<script>
-const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
-
-function toast(msg, ok) {
-    const el = document.getElementById('toast');
-    const m = document.getElementById('toast-msg');
-    el.className = ok
-        ? 'fixed top-4 right-4 bg-green-50 border border-green-200 rounded-lg p-4 shadow-lg z-50 max-w-sm'
-        : 'fixed top-4 right-4 bg-red-50 border border-red-200 rounded-lg p-4 shadow-lg z-50 max-w-sm';
-    m.className = ok ? 'text-sm font-medium text-green-800' : 'text-sm font-medium text-red-800';
-    m.textContent = msg;
-    setTimeout(() => el.className = 'hidden', 3000);
-}
-
-async function cmd(url, body) {
-    const fd = new FormData();
-    fd.append('csrfmiddlewaretoken', csrf);
-    for (const [k, v] of Object.entries(body)) fd.append(k, v);
-    const r = await fetch(url, {method: 'POST', body: fd});
-    return await r.json();
-}
-
-async function doRename(id) {
-    const v = prompt('New name:');
-    if (!v) return;
-    const r = await cmd(`/items/${id}/rename/`, {new_name: v});
-    if (r.status === 'ok') {
-        document.getElementById(`name-${id}`).textContent = r.data.new_name;
-        toast(`Event: ${r.event_type}`, true);
-    } else toast(r.message, false);
-}
-
-async function doReprice(id) {
-    const v = prompt('New price:');
-    if (!v) return;
-    const r = await cmd(`/items/${id}/reprice/`, {new_price: v});
-    if (r.status === 'ok') {
-        document.getElementById(`price-${id}`).textContent = r.data.new_price;
-        toast(`Event: ${r.event_type}`, true);
-    } else toast(r.message, false);
-}
-
-async function doPurchase(id) {
-    const v = prompt('Quantity:', '1');
-    if (!v) return;
-    const r = await cmd(`/items/${id}/purchase/`, {quantity: v, buyer_ref: 'web-ui'});
-    if (r.status === 'ok') {
-        document.getElementById(`stock-${id}`).textContent = r.data.remaining_stock;
-        toast(`Purchased! Total: \u00a3${r.data.total_price}`, true);
-    } else toast(r.message, false);
-}
-
-document.getElementById('add-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const f = e.target;
-    const r = await cmd(`/categories/{{ category.id }}/add-item/`, {
-        name: f.name.value, description: f.description.value, price: f.price.value,
-    });
-    if (r.status === 'ok') {
-        toast(`Added: ${r.item_name}`, true);
-        location.reload();
-    } else toast(r.message, false);
-});
-</script>
 {% endblock %}

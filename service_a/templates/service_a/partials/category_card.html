@@ -1,0 +1,22 @@
+<div id="category-{{ category.id }}" class="bg-white rounded-lg shadow p-6 border border-gray-100">
+    <a href="{% url 'service_a:items-by-category' category.id %}"
+       class="block hover:text-theme-600">
+        <h3 class="text-lg font-semibold text-gray-900">{{ category.name }}</h3>
+        {% if category.description %}
+        <p class="mt-2 text-gray-500 text-sm">{{ category.description }}</p>
+        {% endif %}
+        <p class="mt-3 text-theme-600 text-sm font-medium">View items &rarr;</p>
+    </a>
+    <div class="mt-3 pt-3 border-t border-gray-100 flex gap-2">
+        <button hx-post="{% url 'service_a:rename-category' category.id %}"
+                hx-prompt="New category name:"
+                hx-target="#category-{{ category.id }}"
+                hx-swap="outerHTML"
+                class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200">Rename</button>
+        <button hx-post="{% url 'service_a:archive-category' category.id %}"
+                hx-confirm="Archive this category?"
+                hx-target="#category-{{ category.id }}"
+                hx-swap="outerHTML"
+                class="px-2 py-1 text-xs bg-red-100 text-red-800 rounded hover:bg-red-200">Archive</button>
+    </div>
+</div>

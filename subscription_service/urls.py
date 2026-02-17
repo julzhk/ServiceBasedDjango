@@ -1,8 +1,8 @@
 from django.urls import path
 
-from service_a import views
+from subscription_service import views
 
-app_name = 'service_a'
+app_name = 'subscription_service'
 
 urlpatterns = [
     path('health/', views.health, name='health'),

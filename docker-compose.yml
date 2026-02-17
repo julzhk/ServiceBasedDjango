@@ -42,17 +42,17 @@ services:
   migrate:
     build: .
     environment:
-      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_a_settings
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.subscription_service_settings
       POSTGRES_HOST: postgres
     command: uv run python manage.py migrate --noinput
     depends_on:
       postgres:
         condition: service_healthy
 
-  service_a:
+  subscription_service:
     build: .
     environment:
-      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_a_settings
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.subscription_service_settings
       POSTGRES_HOST: postgres
       POSTGRES_DB: servicebaseddjango
       POSTGRES_USER: postgres
@@ -69,10 +69,10 @@ services:
       redis:
         condition: service_healthy
 
-  service_b:
+  fulfillment_service:
     build: .
     environment:
-      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.service_b_settings
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.fulfillment_service_settings
       POSTGRES_HOST: postgres
       POSTGRES_DB: servicebaseddjango
       POSTGRES_USER: postgres

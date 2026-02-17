@@ -3,13 +3,13 @@
 {% block title %}{{ category.name }} - {{ service_name }}{% endblock %}
 
 {% block nav_links %}
-<a href="{% url 'service_a:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+<a href="{% url 'subscription_service:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
 {% endblock %}
 
 {% block page_title %}{{ category.name }}{% endblock %}
 
 {% block content %}
-<a href="{% url 'service_a:category-list' %}" class="text-theme-600 text-sm mb-4 inline-block hover:underline">&larr; All categories</a>
+<a href="{% url 'subscription_service:category-list' %}" class="text-theme-600 text-sm mb-4 inline-block hover:underline">&larr; All categories</a>
 
 {% if items %}
 <div class="bg-white rounded-lg shadow overflow-hidden">
@@ -25,7 +25,7 @@
         </thead>
         <tbody id="item-table-body" class="divide-y divide-gray-100">
             {% for item in items %}
-            {% include "service_a/partials/item_row.html" %}
+            {% include "subscription_service/partials/item_row.html" %}
             {% endfor %}
         </tbody>
     </table>
@@ -37,7 +37,7 @@
 <!-- Add Item form -->
 <div class="mt-8 bg-white rounded-lg shadow p-6">
     <h3 class="text-lg font-semibold text-gray-900 mb-4">Add Item to {{ category.name }}</h3>
-    <form hx-post="{% url 'service_a:add-item' category.id %}"
+    <form hx-post="{% url 'subscription_service:add-item' category.id %}"
           hx-target="#item-table-body"
           hx-swap="beforeend"
           hx-on::after-request="if(event.detail.successful) this.reset()"

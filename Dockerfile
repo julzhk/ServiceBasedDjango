@@ -10,7 +10,7 @@ RUN uv sync --frozen --no-dev
 
 COPY . .
 
-ENV DJANGO_SETTINGS_MODULE=ServiceBasedDjango.settings.service_a_settings
+ENV DJANGO_SETTINGS_MODULE=ServiceBasedDjango.settings.subscription_service_settings
 
 EXPOSE 8000
 

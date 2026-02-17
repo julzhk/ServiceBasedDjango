@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class ServiceBConfig(AppConfig):
+class ServiceAConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
-    name = 'service_b'
+    name = 'subscription_service'

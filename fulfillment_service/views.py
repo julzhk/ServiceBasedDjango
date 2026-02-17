@@ -6,7 +6,7 @@ from shared.models import Category, Item
 
 
 def health(request):
-    return JsonResponse({'service': 'service_b', 'status': 'ok'})
+    return JsonResponse({'service': 'fulfillment_service', 'status': 'ok'})
 
 
 def category_summary(request):
@@ -14,13 +14,13 @@ def category_summary(request):
         item_count=Count('items'),
         avg_price=Avg('items__price'),
     )
-    return render(request, 'service_b/category_summary.html', {'categories': categories})
+    return render(request, 'fulfillment_service/category_summary.html', {'categories': categories})
 
 
 def item_search(request):
     query = request.GET.get('q', '')
     items = Item.objects.filter(name__icontains=query).select_related('category')[:50] if query else []
-    return render(request, 'service_b/item_search.html', {
+    return render(request, 'fulfillment_service/item_search.html', {
         'query': query,
         'items': items,
     })

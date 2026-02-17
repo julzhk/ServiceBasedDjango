@@ -1,12 +1,12 @@
 from ServiceBasedDjango.settings.shared_settings import *  # noqa: F401,F403
 
-SERVICE_NAME = 'service_b'
+SERVICE_NAME = 'fulfillment_service'
 
 INSTALLED_APPS = SHARED_APPS + [
-    'service_b',
+    'fulfillment_service',
 ]
 
-ROOT_URLCONF = 'ServiceBasedDjango.urls_service_b'
+ROOT_URLCONF = 'ServiceBasedDjango.urls_fulfillment_service'
 WSGI_APPLICATION = 'ServiceBasedDjango.wsgi.application'
 
 THEME_COLOR = 'emerald'

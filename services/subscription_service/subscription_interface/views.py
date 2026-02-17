@@ -6,8 +6,8 @@ from django.template.loader import render_to_string
 from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 
-from shared import services
-from shared.models import Category, Item
+from services.shared import services
+from services.shared.models import Category, Item
 
 
 def health(request):
@@ -16,7 +16,7 @@ def health(request):
 
 def category_list(request):
     categories = Category.objects.filter(is_archived=False)
-    return render(request, 'subscription_service/category_list.html', {'categories': categories})
+    return render(request, 'subscription_interface/category_list.html', {'categories': categories})
 
 
 def items_by_category(request, category_id):
@@ -25,7 +25,7 @@ def items_by_category(request, category_id):
     except Category.DoesNotExist:
         raise Http404
     items = Item.objects.filter(category=category)
-    return render(request, 'subscription_service/items_by_category.html', {
+    return render(request, 'subscription_interface/items_by_category.html', {
         'category': category,
         'items': items,
     })
@@ -36,7 +36,7 @@ def items_by_category(request, category_id):
 
 def _toast(request, message, success=True):
     return render_to_string(
-        'subscription_service/partials/toast.html',
+        'subscription_interface/partials/toast.html',
         {'message': message, 'success': success},
         request=request,
     )
@@ -64,7 +64,7 @@ def rename_category(request, category_id):
 
     category = Category.objects.get(pk=category_id)
     html = render_to_string(
-        'subscription_service/partials/category_card.html',
+        'subscription_interface/partials/category_card.html',
         {'category': category},
         request=request,
     )
@@ -102,7 +102,7 @@ def add_item(request, category_id):
 
     item = Item.objects.get(pk=result.data['item_id'])
     html = render_to_string(
-        'subscription_service/partials/item_row.html',
+        'subscription_interface/partials/item_row.html',
         {'item': item},
         request=request,
     )
@@ -122,7 +122,7 @@ def rename_item(request, item_id):
 
     item = Item.objects.get(pk=item_id)
     html = render_to_string(
-        'subscription_service/partials/item_row.html',
+        'subscription_interface/partials/item_row.html',
         {'item': item},
         request=request,
     )
@@ -145,7 +145,7 @@ def reprice_item(request, item_id):
 
     item = Item.objects.get(pk=item_id)
     html = render_to_string(
-        'subscription_service/partials/item_row.html',
+        'subscription_interface/partials/item_row.html',
         {'item': item},
         request=request,
     )
@@ -168,7 +168,7 @@ def purchase_item(request, item_id):
 
     item = Item.objects.get(pk=item_id)
     html = render_to_string(
-        'subscription_service/partials/item_row.html',
+        'subscription_interface/partials/item_row.html',
         {'item': item},
         request=request,
     )

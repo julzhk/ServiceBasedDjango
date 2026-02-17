@@ -3,7 +3,7 @@ from ServiceBasedDjango.settings.shared_settings import *  # noqa: F401,F403
 SERVICE_NAME = 'subscription_service'
 
 INSTALLED_APPS = SHARED_APPS + [
-    'subscription_service',
+    'services.subscription_service.subscription_interface',
 ]
 
 ROOT_URLCONF = 'ServiceBasedDjango.urls_subscription_service'

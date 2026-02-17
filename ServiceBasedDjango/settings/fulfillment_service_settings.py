@@ -3,7 +3,7 @@ from ServiceBasedDjango.settings.shared_settings import *  # noqa: F401,F403
 SERVICE_NAME = 'fulfillment_service'
 
 INSTALLED_APPS = SHARED_APPS + [
-    'fulfillment_service',
+    'services.fulfillment_service.fulfillment_interface',
 ]
 
 ROOT_URLCONF = 'ServiceBasedDjango.urls_fulfillment_service'

@@ -20,7 +20,7 @@ SHARED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'shared',
+    'services.shared',
 ]
 
 INSTALLED_APPS = SHARED_APPS
@@ -45,7 +45,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-                'shared.context_processors.service_context',
+                'services.shared.context_processors.service_context',
             ],
         },
     },

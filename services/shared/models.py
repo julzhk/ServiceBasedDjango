@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.db import models
 
-from shared.domain.events import domain_command
+from services.shared.domain.events import domain_command
 
 
 class Category(models.Model):

@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from shared.models import Category, Item
+from services.shared.models import Category, Item
 
 
 @admin.register(Category)

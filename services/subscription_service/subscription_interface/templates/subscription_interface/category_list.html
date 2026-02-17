@@ -3,7 +3,7 @@
 {% block title %}Categories - {{ service_name }}{% endblock %}
 
 {% block nav_links %}
-<a href="{% url 'subscription_service:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+<a href="{% url 'subscription_interface:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
 {% endblock %}
 
 {% block page_title %}Categories{% endblock %}
@@ -12,7 +12,7 @@
 {% if categories %}
 <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {% for category in categories %}
-    {% include "subscription_service/partials/category_card.html" %}
+    {% include "subscription_interface/partials/category_card.html" %}
     {% endfor %}
 </div>
 {% else %}

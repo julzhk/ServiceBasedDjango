@@ -119,7 +119,7 @@ def cdc_events_view(request):
 
 @staff_member_required
 def domain_events_view(request):
-    from shared.domain.event_admin import DOMAIN_STREAMS, read_domain_events
+    from services.shared.domain.event_admin import DOMAIN_STREAMS, read_domain_events
 
     event_type_filter = request.GET.get('event_type', '')
     aggregate_filter = request.GET.get('aggregate', '')

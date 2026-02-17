@@ -3,5 +3,5 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('subscription_service.urls')),
+    path('', include('services.subscription_service.subscription_interface.urls')),
 ]

@@ -8,8 +8,8 @@ Callable from views, management commands, Celery tasks, or tests.
 
 from decimal import Decimal
 
-from shared.domain.events import CommandResult
-from shared.models import Category, Item
+from services.shared.domain.events import CommandResult
+from services.shared.models import Category, Item
 
 
 def rename_category(category_id: int, new_name: str) -> CommandResult:

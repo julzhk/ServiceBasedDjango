@@ -1,0 +1,68 @@
+{% extends "shared/base.html" %}
+
+{% block title %}{{ category.name }} - {{ service_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'crm_interface:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+{% endblock %}
+
+{% block page_title %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'crm_interface:category-list' %}" class="text-theme-600 text-sm mb-4 inline-block hover:underline">&larr; All categories</a>
+
+{% if items %}
+<div class="bg-white rounded-lg shadow overflow-hidden">
+    <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-theme-50">
+            <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-theme-700 uppercase">Name</th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-theme-700 uppercase">Description</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-theme-700 uppercase">Price</th>
+                <th class="px-6 py-3 text-right text-xs font-medium text-theme-700 uppercase">Stock</th>
+            </tr>
+        </thead>
+        <tbody id="item-table-body" class="divide-y divide-gray-100">
+            {% for item in items %}
+            {% include "crm_interface/partials/item_row.html" %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-gray-500">No items in this category.</p>
+{% endif %}
+
+<!-- Add Item form -->
+<div class="mt-8 bg-white rounded-lg shadow p-6">
+    <h3 class="text-lg font-semibold text-gray-900 mb-4">Add Item to {{ category.name }}</h3>
+    <form hx-post="{% url 'crm_interface:add-item' category.id %}"
+          hx-target="#item-table-body"
+          hx-swap="beforeend"
+          hx-on::after-request="if(event.detail.successful) this.reset()"
+          class="flex flex-wrap gap-3 items-end">
+        {% csrf_token %}
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Name</label>
+            <input type="text" name="name" required class="rounded border border-gray-300 text-sm px-3 py-2">
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Description</label>
+            <input type="text" name="description" class="rounded border border-gray-300 text-sm px-3 py-2">
+        </div>
+        <div>
+            <label class="block text-xs text-gray-500 mb-1">Price</label>
+            <input type="number" name="price" step="0.01" min="0" value="0" class="rounded border border-gray-300 text-sm px-3 py-2 w-24">
+        </div>
+        <button type="submit" class="bg-theme-600 text-white px-4 py-2 rounded text-sm font-medium hover:bg-theme-700">
+            Add Item
+        </button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.body.addEventListener('showError', function(e) { alert(e.detail.value); });
+</script>
+{% endblock %}

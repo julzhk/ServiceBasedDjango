@@ -1,0 +1,28 @@
+<tr id="category-row-{{ category.id }}" class="hover:bg-gray-50">
+    <td class="px-6 py-4">
+        <input type="text" name="name" value="{{ category.name }}"
+               form="rename-cat-{{ category.id }}"
+               class="rounded border border-gray-300 text-sm px-3 py-1.5 w-full max-w-xs">
+    </td>
+    <td class="px-6 py-4 text-sm text-gray-500">{{ category.description|default:"-" }}</td>
+    <td class="px-6 py-4 text-sm">
+        <a href="{% url 'crm_interface:items-by-category' category.id %}"
+           class="text-theme-600 hover:underline">View items &rarr;</a>
+    </td>
+    <td class="px-6 py-4 text-sm">
+        <div class="flex gap-2">
+            <form id="rename-cat-{{ category.id }}"
+                  hx-post="{% url 'crm_interface:rename-category' category.id %}"
+                  hx-target="#category-row-{{ category.id }}"
+                  hx-swap="outerHTML">
+                <button type="submit"
+                        class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded hover:bg-yellow-200">Rename</button>
+            </form>
+            <button hx-post="{% url 'crm_interface:archive-category' category.id %}"
+                    hx-confirm="Archive this category?"
+                    hx-target="#category-row-{{ category.id }}"
+                    hx-swap="outerHTML"
+                    class="px-2 py-1 text-xs bg-red-100 text-red-800 rounded hover:bg-red-200">Archive</button>
+        </div>
+    </td>
+</tr>

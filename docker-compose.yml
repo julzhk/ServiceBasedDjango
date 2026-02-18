@@ -91,5 +91,26 @@ services:
       redis:
         condition: service_healthy
 
+  crm_service:
+    build: .
+    environment:
+      DJANGO_SETTINGS_MODULE: ServiceBasedDjango.settings.crm_service_settings
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: servicebaseddjango
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8003:8000"
+    volumes:
+      - .:/app
+      - /app/.venv
+    command: uv run python manage.py runserver 0.0.0.0:8000
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
 volumes:
   pgdata:

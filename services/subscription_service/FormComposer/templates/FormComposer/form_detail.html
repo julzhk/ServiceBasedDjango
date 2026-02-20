@@ -1,0 +1,15 @@
+{% extends "shared/base.html" %}
+
+{% block title %}{{ form.name }} - {{ service_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'subscription_interface:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+{% endblock %}
+
+{% block page_title %}{{ form.name }}{% endblock %}
+
+{% block content %}
+<div id="form-container">
+    {% include "FormComposer/partials/form_page.html" %}
+</div>
+{% endblock %}

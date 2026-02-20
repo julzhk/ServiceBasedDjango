@@ -1,0 +1,15 @@
+{% extends "shared/base.html" %}
+
+{% block title %}Form Completed - {{ service_name }}{% endblock %}
+
+{% block nav_links %}
+<a href="{% url 'subscription_interface:category-list' %}" class="text-white/80 hover:text-white text-sm font-medium">Categories</a>
+{% endblock %}
+
+{% block page_title %}Thank you!{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-lg shadow p-8 text-center">
+    <p class="text-gray-700">You have successfully completed the form "{{ form.name }}".</p>
+</div>
+{% endblock %}

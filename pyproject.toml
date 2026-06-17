@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Service-based Django architecture spike"
 requires-python = ">=3.13"
 dependencies = [
-    "django>=6.0.2",
+    "django>=6.0.5",
     "psycopg[binary]>=3.2",
     "gunicorn>=23.0",
      "django-json-widget>=2.1.1",
